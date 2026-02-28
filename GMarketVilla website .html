@@ -1,0 +1,574 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>G-Market Villa – Full Demo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; }
+        body { background:linear-gradient(135deg,#f5f7fa 0%,#c3cfe2 100%); min-height:100vh; color:#1a1a2e; }
+        .container { max-width:1200px; margin:0 auto; padding:0 20px; }
+        header { background:linear-gradient(135deg,#1e5631 0%,#143d22 100%); color:white; padding:1rem 0; position:sticky; top:0; z-index:1000; box-shadow:0 20px 25px -5px rgba(0,0,0,0.1); }
+        nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; }
+        .logo { text-decoration:none; color:white; font-weight:800; font-size:1.6rem; }
+        .nav-links { display:flex; gap:1.5rem; align-items:center; flex-wrap:wrap; }
+        .nav-links a, .nav-links button { color:white; text-decoration:none; font-weight:600; background:none; border:none; cursor:pointer; font-size:0.95rem; }
+        .btn { padding:0.75rem 1.5rem; border:none; border-radius:8px; font-weight:600; cursor:pointer; transition:0.3s; }
+        .btn-primary { background:#e67e22; color:white; }
+        .btn-success { background:#27ae60; color:white; }
+        .btn-info { background:#3498db; color:white; }
+        .btn-danger { background:#e74c3c; color:white; }
+        .btn-outline { background:transparent; border:2px solid white; color:white; }
+        main { margin-top:20px; padding:2rem 0; }
+        .page { display:none; animation:fadeIn 0.5s; }
+        .page.active { display:block; }
+        @keyframes fadeIn { from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
+        .card { background:white; border-radius:20px; padding:2rem; box-shadow:0 4px 6px -1px rgba(0,0,0,0.1); }
+        .products-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:2rem; margin:2rem 0; }
+        .product-card { background:white; border-radius:20px; overflow:hidden; cursor:pointer; transition:0.3s; box-shadow:0 4px 6px -1px rgba(0,0,0,0.1); }
+        .product-card:hover { transform:translateY(-8px); box-shadow:0 20px 25px -5px rgba(0,0,0,0.1); }
+        .product-image { height:200px; background:#f8f9fa; display:flex; align-items:center; justify-content:center; font-size:3rem; }
+        .product-image img { width:100%; height:100%; object-fit:cover; }
+        .product-info { padding:1.5rem; }
+        .product-name { font-weight:700; font-size:1.2rem; }
+        .product-partner { color:#666; font-size:0.9rem; margin:0.5rem 0; cursor:pointer; }
+        .product-price { font-size:1.4rem; font-weight:800; color:#1e5631; }
+        .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); justify-content:center; align-items:center; z-index:2000; }
+        .modal.active { display:flex; }
+        .modal-content { background:white; border-radius:24px; max-width:600px; width:90%; padding:2rem; max-height:90vh; overflow-y:auto; }
+        .toast { position:fixed; bottom:30px; right:30px; background:#1a1a2e; color:white; padding:1rem 2rem; border-radius:12px; display:none; z-index:3000; }
+        .toast.show { display:block; }
+        .password-field { position:relative; display:flex; align-items:center; }
+        .password-field input { flex:1; padding-right:40px; }
+        .password-field .eye-icon { position:absolute; right:10px; cursor:pointer; font-size:1.2rem; color:#666; }
+        .form-group { margin-bottom:1.5rem; }
+        .form-group label { display:block; margin-bottom:0.5rem; font-weight:600; }
+        .form-group input, .form-group select, .form-group textarea { width:100%; padding:0.75rem; border:2px solid #e9ecef; border-radius:8px; }
+        .bank-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:0.5rem; }
+        .bank-option { border:2px solid #e9ecef; padding:1rem; border-radius:8px; text-align:center; cursor:pointer; }
+        .bank-option.selected { border-color:#1e5631; background:#e8f5e9; }
+        .hidden-input { display:none; }
+        .camera-section { border:2px dashed #dee2e6; padding:1.5rem; border-radius:12px; text-align:center; }
+        .camera-preview { width:100%; height:200px; background:#f8f9fa; border-radius:8px; display:flex; align-items:center; justify-content:center; margin:1rem 0; overflow:hidden; }
+        .camera-preview img, .camera-preview video { width:100%; height:100%; object-fit:cover; }
+        .profile-header { display:flex; align-items:center; gap:2rem; margin-bottom:2rem; }
+        .profile-pic { width:100px; height:100px; border-radius:50%; background:#e9ecef; display:flex; align-items:center; justify-content:center; font-size:3rem; }
+        .settings-section { background:#f8f9fa; padding:2rem; border-radius:16px; margin:2rem 0; }
+        .admin-panel { background:linear-gradient(135deg,#e6fffa 0%,#b2f5ea 100%); border:2px solid #38b2ac; padding:2rem; border-radius:16px; }
+        .profit-box { background:#1e5631; color:white; padding:1.5rem; border-radius:12px; text-align:center; margin-bottom:1.5rem; }
+        .profit-box .amount { font-size:2.5rem; font-weight:800; }
+        @media (max-width:768px) { .nav-links { gap:0.8rem; } }
+    </style>
+</head>
+<body>
+<header>
+    <nav class="container">
+        <a href="#" class="logo" onclick="showPage('home')">G-Market Villa</a>
+        <div class="nav-links">
+            <a href="#" onclick="showPage('home')">Marketplace</a>
+            <a href="#" onclick="showPage('partner')">Become Partner</a>
+            <a href="#" onclick="showPage('dashboard')">Dashboard</a>
+            <a href="#" onclick="showPage('cart')"><i class="fas fa-shopping-cart"></i> Cart <span id="cartCount" style="background:red; border-radius:50%; padding:2px 8px; margin-left:5px;">0</span></a>
+            <a href="#" onclick="showPage('wishlist')"><i class="fas fa-heart"></i> Wishlist</a>
+            <span id="userDisplay"></span>
+            <button class="btn btn-outline" id="loginBtn" onclick="showLoginModal()">Login</button>
+            <button class="btn btn-outline" id="logoutBtn" style="display:none;" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+</header>
+<main class="container">
+    <!-- Home Page -->
+    <div id="home" class="page active">
+        <div class="card" style="text-align:center; background:linear-gradient(135deg,#1e5631,#2d7a46); color:white;">
+            <h1 style="font-size:3rem;">G-Market Villa</h1>
+            <p style="font-size:1.2rem;">Earn 97.5% on every sale – only 2.5% platform fee</p>
+            <button class="btn btn-primary" style="margin:1rem;" onclick="showPage('partner')">Become a Partner</button>
+        </div>
+        <div style="display:flex; gap:1rem; margin:2rem 0; flex-wrap:wrap;">
+            <input type="text" id="searchInput" placeholder="Search products..." oninput="filterProducts()" style="flex:2; padding:0.75rem;">
+            <select id="categoryFilter" onchange="filterProducts()" style="padding:0.75rem;">
+                <option value="">All Categories</option>
+                <option value="grains">Grains</option>
+                <option value="tailoring">Tailoring</option>
+                <option value="furniture">Furniture</option>
+            </select>
+        </div>
+        <div id="productsGrid" class="products-grid"></div>
+    </div>
+
+    <!-- Partner Page (registration / product upload) -->
+    <div id="partner" class="page">
+        <div class="card">
+            <h2>Become a Partner</h2>
+            <form id="partnerForm">
+                <div class="camera-section">
+                    <h4>📸 Product Photos (up to 5)</h4>
+                    <div id="productImagesPreview" style="display:flex; gap:0.5rem; flex-wrap:wrap; margin:1rem 0;"></div>
+                    <button type="button" class="btn btn-info" onclick="openProductCamera()">📷 Take Photo</button>
+                    <button type="button" class="btn btn-primary" onclick="document.getElementById('productImagesInput').click()">📁 Upload</button>
+                    <input type="file" id="productImagesInput" class="hidden-input" accept="image/*" multiple onchange="handleProductImages(event)">
+                </div>
+                <div class="form-group"><label>Product Name *</label><input type="text" id="prodName" required></div>
+                <div class="form-group">
+                    <label>Category *</label>
+                    <select id="prodCategory" required>
+                        <option value="">Select</option>
+                        <option value="grains">Grains</option>
+                        <option value="tailoring">Tailoring</option>
+                        <option value="furniture">Furniture</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Price (₦) *</label><input type="number" id="prodPrice" required></div>
+                <div class="form-group"><label>Quantity *</label><input type="text" id="prodQuantity" placeholder="e.g., 10 bags" required></div>
+                <div class="form-group"><label>Phone *</label><input type="tel" id="partnerPhone" required></div>
+                <div class="form-group"><label>Location *</label><input type="text" id="partnerLocation" required></div>
+                <div class="form-group" style="background:#fff8e1; padding:1rem;">
+                    <label><input type="checkbox" id="homeDelivery"> Offer home delivery</label>
+                    <div id="deliveryFeeSection" style="display:none; margin-top:1rem;">
+                        <input type="number" id="deliveryFee" placeholder="Delivery fee" value="1000">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-success" style="width:100%;">Submit Product</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard (overview, orders, products, withdraw, admin) -->
+    <div id="dashboard" class="page">
+        <div class="dashboard" style="display:grid; grid-template-columns:250px 1fr; gap:2rem; background:white; border-radius:24px; overflow:hidden;">
+            <div style="background:#1a1a2e; color:white; padding:2rem;">
+                <h3>Menu</h3>
+                <ul style="list-style:none; margin-top:2rem;">
+                    <li><a href="#" onclick="showDashboardTab('overview')" style="color:white; display:block; padding:1rem;">📊 Overview</a></li>
+                    <li><a href="#" onclick="showDashboardTab('orders')" style="color:white; display:block; padding:1rem;">📦 Orders</a></li>
+                    <li><a href="#" onclick="showDashboardTab('products')" style="color:white; display:block; padding:1rem;">🛍️ My Products</a></li>
+                    <li><a href="#" onclick="showDashboardTab('withdraw')" style="color:white; display:block; padding:1rem;">🏦 Withdraw</a></li>
+                    <li id="adminMenuItem" style="display:none;"><a href="#" onclick="showDashboardTab('admin')" style="color:white; display:block; padding:1rem;">👑 Admin</a></li>
+                </ul>
+            </div>
+            <div style="padding:2rem;" id="dashboardContent">
+                <!-- tabs injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Page -->
+    <div id="cart" class="page">
+        <h2>Your Cart</h2>
+        <div id="cartItems"></div>
+        <div id="cartTotal"></div>
+        <button class="btn btn-success" onclick="checkout()">Checkout</button>
+    </div>
+
+    <!-- Wishlist Page -->
+    <div id="wishlist" class="page">
+        <h2>Wishlist</h2>
+        <div id="wishlistItems" class="products-grid"></div>
+    </div>
+
+    <!-- Profile Page (buyer/partner) -->
+    <div id="profile" class="page">
+        <div class="profile-header">
+            <div class="profile-pic">👤</div>
+            <div><h2 id="profileName"></h2><p id="profileEmail"></p><p id="profileRole"></p></div>
+        </div>
+        <div id="profileContent"></div>
+    </div>
+
+    <!-- Settings Page -->
+    <div id="settings" class="page">
+        <h2>Settings</h2>
+        <div class="settings-section">
+            <h3>Change Password</h3>
+            <div class="password-field">
+                <input type="password" id="newPassword" placeholder="New password">
+                <span class="eye-icon" onclick="togglePassword('newPassword',this)">👁️</span>
+            </div>
+            <button class="btn btn-primary" onclick="changePassword()">Update</button>
+        </div>
+        <div class="settings-section">
+            <h3>Bank Details (for partners)</h3>
+            <select id="bankName"><option value="GTBank">GTBank</option><option value="UBA">UBA</option><option value="Access">Access</option></select>
+            <input type="text" id="accountNumber" placeholder="Account number">
+            <input type="text" id="accountName" placeholder="Account name">
+            <button class="btn btn-primary" onclick="updateBank()">Save</button>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <h2>Login / Register</h2>
+            <form id="loginForm">
+                <div class="form-group"><label>Email</label><input type="email" id="loginEmail" required></div>
+                <div class="form-group password-field">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" required>
+                    <span class="eye-icon" onclick="togglePassword('loginPassword',this)">👁️</span>
+                </div>
+                <div class="form-group"><label>Role</label>
+                    <select id="loginRole">
+                        <option value="buyer">Buyer</option>
+                        <option value="partner">Partner</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-success">Login</button>
+                <button type="button" class="btn btn-info" onclick="register()">Register</button>
+                <button type="button" class="btn btn-danger" onclick="closeLoginModal()">Close</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Product Modal -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <div id="modalCarousel" style="display:flex; gap:0.5rem; overflow-x:auto;"></div>
+            <h2 id="modalProductName"></h2>
+            <p>🤝 Partner: <span id="modalPartner" style="cursor:pointer;" onclick="viewPartnerProfile()"></span></p>
+            <p>📍 <span id="modalLocation"></span></p>
+            <div id="modalSpecs"></div>
+            <h3 id="modalPrice"></h3>
+            <div>
+                <button class="btn btn-success" onclick="addToCart()">Add to Cart</button>
+                <button class="btn btn-primary" onclick="addToWishlist()">❤️ Wishlist</button>
+            </div>
+            <hr>
+            <h4>Reviews</h4>
+            <div id="reviewsList"></div>
+            <div class="form-group">
+                <textarea id="reviewText" placeholder="Write a review..."></textarea>
+                <select id="reviewRating"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+                <button class="btn btn-info" onclick="submitReview()">Submit</button>
+            </div>
+            <button class="close-btn" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+</main>
+
+<script>
+    // ---------- DATA ----------
+    let users = JSON.parse(localStorage.getItem('users')) || [
+        { id:1, name:'Admin', email:'ikegerald200210@gmail.com', password: 'ikegerald10@gmail', role:'admin', emailVerified:true },
+        { id:2, name:'Test Partner', email:'partner@test.com', password:'pass', role:'partner', emailVerified:true, partnerInfo:{ bank:{} } },
+        { id:3, name:'Test Buyer', email:'buyer@test.com', password:'pass', role:'buyer', emailVerified:true }
+    ];
+    let products = JSON.parse(localStorage.getItem('products')) || [
+        { id:1, name:'Premium Garri', price:3500, partner:'Test Partner', partnerId:2, location:'Lagos', category:'grains', images:[], reviews:[] },
+        { id:2, name:'Agbada Set', price:25000, partner:'Test Partner', partnerId:2, location:'Kano', category:'tailoring', images:[], reviews:[] }
+    ];
+    let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+    let wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+    let platformProfit = parseFloat(localStorage.getItem('platformProfit')) || 0;
+    let orders = JSON.parse(localStorage.getItem('orders')) || [];
+
+    // Admin bank details (for profit withdrawal)
+    let adminBank = JSON.parse(localStorage.getItem('adminBank')) || { bankName:'', accountNumber:'', accountName:'' };
+
+    // ---------- UTILS ----------
+    function showToast(msg, type='success') { let t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3000); }
+    function togglePassword(fieldId, eye) { let f=document.getElementById(fieldId); if(f.type==='password'){ f.type='text'; eye.textContent='👁️‍🗨️'; } else { f.type='password'; eye.textContent='👁️'; } }
+    function showPage(page) { document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById(page).classList.add('active'); window.scrollTo(0,0); if(page==='dashboard') showDashboardTab('overview'); else if(page==='cart') renderCart(); else if(page==='wishlist') renderWishlist(); else if(page==='profile') loadProfile(); }
+    function closeModal() { document.getElementById('productModal').classList.remove('active'); }
+
+    // ---------- AUTH ----------
+    function showLoginModal() { document.getElementById('loginModal').classList.add('active'); }
+    function closeLoginModal() { document.getElementById('loginModal').classList.remove('active'); }
+    document.getElementById('loginForm').addEventListener('submit', (e)=>{
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value;
+        const pass = document.getElementById('loginPassword').value;
+        const role = document.getElementById('loginRole').value;
+        const user = users.find(u=>u.email===email && u.password===pass && u.role===role);
+        if(user){
+            if(!user.emailVerified) { showToast('Please verify your email first','error'); return; }
+            currentUser = user;
+            localStorage.setItem('currentUser', JSON.stringify(user));
+            updateUI();
+            closeLoginModal();
+            showPage('home');
+        } else showToast('Invalid credentials','error');
+    });
+    function register() {
+        const email = document.getElementById('loginEmail').value;
+        const pass = document.getElementById('loginPassword').value;
+        const role = document.getElementById('loginRole').value;
+        if(!email || !pass) { showToast('Enter email/password','error'); return; }
+        if(users.find(u=>u.email===email)) { showToast('Email exists','error'); return; }
+        // Simulate sending verification code (store in user object)
+        const code = Math.floor(100000+Math.random()*900000).toString();
+        const newUser = { id:Date.now(), name:email.split('@')[0], email, password:pass, role, emailVerified:false, verificationCode:code };
+        users.push(newUser);
+        localStorage.setItem('users', JSON.stringify(users));
+        showToast(`Verification code sent to ${email} (simulated: ${code})`);
+        // In real app, would email the code. Here we prompt user.
+        const entered = prompt('Enter the 6-digit verification code:');
+        if(entered === code) {
+            newUser.emailVerified = true;
+            localStorage.setItem('users', JSON.stringify(users));
+            showToast('Email verified! You can now login.');
+        } else {
+            showToast('Invalid code, please try again.','error');
+            // optionally remove user or leave unverified
+        }
+    }
+    function logout() { currentUser=null; localStorage.removeItem('currentUser'); updateUI(); showPage('home'); }
+    function updateUI() {
+        document.getElementById('userDisplay').innerText = currentUser ? `Hi, ${currentUser.name}` : '';
+        document.getElementById('loginBtn').style.display = currentUser ? 'none' : 'inline-block';
+        document.getElementById('logoutBtn').style.display = currentUser ? 'inline-block' : 'none';
+        document.getElementById('adminMenuItem').style.display = (currentUser && currentUser.role==='admin') ? 'block' : 'none';
+        renderProducts();
+        updateCartCount();
+    }
+
+    // ---------- PRODUCTS ----------
+    function renderProducts() {
+        const grid = document.getElementById('productsGrid');
+        grid.innerHTML = products.map(p=>`
+            <div class="product-card" onclick="showProductDetail(${p.id})">
+                <div class="product-image">${p.images?.length ? `<img src="${p.images[0]}">` : '📦'}</div>
+                <div class="product-info">
+                    <div class="product-name">${p.name}</div>
+                    <div class="product-partner" onclick="event.stopPropagation(); viewPartnerProfile(${p.partnerId})">🤝 ${p.partner}</div>
+                    <div class="product-price">₦${p.price.toLocaleString()}</div>
+                </div>
+            </div>
+        `).join('');
+    }
+    function filterProducts() { renderProducts(); } // simplified
+
+    // ---------- PARTNER FORM ----------
+    let productImages = [];
+    function openProductCamera() { alert('Camera would open (simulated)'); }
+    function handleProductImages(e) {
+        Array.from(e.target.files).forEach(f=>{
+            const reader = new FileReader();
+            reader.onload = ev=>{ productImages.push(ev.target.result); updateProductImagesPreview(); };
+            reader.readAsDataURL(f);
+        });
+    }
+    function updateProductImagesPreview() {
+        document.getElementById('productImagesPreview').innerHTML = productImages.map(img=>`<img src="${img}" style="width:80px;height:80px;object-fit:cover;border-radius:8px;">`).join('');
+    }
+    document.getElementById('partnerForm').addEventListener('submit', (e)=>{
+        e.preventDefault();
+        if(!currentUser || currentUser.role!=='partner') { showToast('Login as partner','error'); return; }
+        const prod = {
+            id: Date.now(),
+            name: document.getElementById('prodName').value,
+            price: parseFloat(document.getElementById('prodPrice').value),
+            category: document.getElementById('prodCategory').value,
+            partner: currentUser.name,
+            partnerId: currentUser.id,
+            location: document.getElementById('partnerLocation').value,
+            images: productImages,
+            reviews: []
+        };
+        products.unshift(prod);
+        localStorage.setItem('products', JSON.stringify(products));
+        showToast('Product added!');
+        productImages=[]; updateProductImagesPreview();
+        showPage('home');
+    });
+
+    // ---------- CART & WISHLIST ----------
+    function updateCartCount() { document.getElementById('cartCount').innerText = cart.length; }
+    function addToCart() { if(!currentProduct) return; cart.push(currentProduct); localStorage.setItem('cart',JSON.stringify(cart)); updateCartCount(); showToast('Added to cart'); }
+    function addToWishlist() { if(!currentProduct || wishlist.find(p=>p.id===currentProduct.id)) return; wishlist.push(currentProduct); localStorage.setItem('wishlist',JSON.stringify(wishlist)); showToast('Added to wishlist'); }
+    function renderCart() {
+        let html = '', total=0;
+        cart.forEach((item,i)=>{
+            total += item.price;
+            html += `<div style="display:flex; justify-content:space-between; padding:1rem; border-bottom:1px solid #ccc;">
+                <span>${item.name} - ₦${item.price}</span>
+                <button class="btn btn-danger btn-sm" onclick="removeFromCart(${i})">Remove</button>
+            </div>`;
+        });
+        document.getElementById('cartItems').innerHTML = html || '<p>Cart empty</p>';
+        document.getElementById('cartTotal').innerHTML = `<h3>Total: ₦${total.toLocaleString()}</h3>`;
+    }
+    function removeFromCart(i) { cart.splice(i,1); localStorage.setItem('cart',JSON.stringify(cart)); renderCart(); updateCartCount(); }
+    function checkout() {
+        if(!currentUser) { showToast('Login to checkout','error'); return; }
+        const total = cart.reduce((s,i)=>s+i.price,0);
+        if(total===0) return;
+        // Simulate payment
+        showToast('Payment simulated (Paystack would handle real payment)');
+        // Add profit 2.5%
+        platformProfit += total * 0.025;
+        localStorage.setItem('platformProfit', JSON.stringify(platformProfit));
+        // Create order
+        orders.push({ id:Date.now(), buyer:currentUser.id, items:cart, total, date:new Date() });
+        localStorage.setItem('orders', JSON.stringify(orders));
+        cart = []; localStorage.setItem('cart',JSON.stringify(cart)); updateCartCount(); renderCart();
+        showPage('home');
+    }
+
+    // ---------- PRODUCT DETAIL ----------
+    let currentProduct = null;
+    function showProductDetail(id) {
+        currentProduct = products.find(p=>p.id===id);
+        if(!currentProduct) return;
+        document.getElementById('modalProductName').innerText = currentProduct.name;
+        document.getElementById('modalPartner').innerText = currentProduct.partner;
+        document.getElementById('modalPartner').dataset.partnerId = currentProduct.partnerId;
+        document.getElementById('modalLocation').innerText = currentProduct.location;
+        document.getElementById('modalPrice').innerText = '₦' + currentProduct.price.toLocaleString();
+        document.getElementById('modalCarousel').innerHTML = (currentProduct.images||[]).map(img=>`<img src="${img}" style="width:80px;height:80px;border-radius:8px;">`).join('');
+        let revHtml = (currentProduct.reviews||[]).map(r=>`<div><strong>${r.user}:</strong> ${'⭐'.repeat(r.rating)} ${r.comment}</div>`).join('');
+        document.getElementById('reviewsList').innerHTML = revHtml || 'No reviews';
+        document.getElementById('productModal').classList.add('active');
+    }
+    function submitReview() {
+        if(!currentUser) { showToast('Login to review','error'); return; }
+        const rating = parseInt(document.getElementById('reviewRating').value);
+        const comment = document.getElementById('reviewText').value;
+        if(!comment) return;
+        currentProduct.reviews = currentProduct.reviews || [];
+        currentProduct.reviews.push({ user:currentUser.name, rating, comment });
+        localStorage.setItem('products', JSON.stringify(products));
+        showProductDetail(currentProduct.id);
+        showToast('Review added');
+    }
+
+    // ---------- DASHBOARD TABS ----------
+    function showDashboardTab(tab) {
+        let html = '';
+        if(tab==='overview'){
+            html = `<h2>Overview</h2>
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem;">
+                    <div class="card"><h4>Total Earnings</h4><h3>₦${currentUser?.earnings||0}</h3></div>
+                    <div class="card"><h4>Balance</h4><h3>₦${currentUser?.balance||0}</h3></div>
+                    <div class="card"><h4>Sales</h4><h3>${currentUser?.sales||0}</h3></div>
+                </div>`;
+        } else if(tab==='orders'){
+            html = '<h2>Orders</h2><p>No orders yet</p>';
+        } else if(tab==='products'){
+            const myProducts = products.filter(p=>p.partnerId===currentUser?.id);
+            html = '<h2>My Products</h2>'+myProducts.map(p=>`<div>${p.name} - ₦${p.price}</div>`).join('');
+        } else if(tab==='withdraw'){
+            html = `<h2>Withdraw</h2>
+                <div class="card">
+                    <p>Available: ₦${currentUser?.balance||0}</p>
+                    <select id="withdrawBank"><option>GTBank</option><option>UBA</option></select>
+                    <input type="text" id="withdrawAccount" placeholder="Account number">
+                    <input type="number" id="withdrawAmount" placeholder="Amount">
+                    <button class="btn btn-success" onclick="processWithdrawal()">Withdraw</button>
+                </div>`;
+        } else if(tab==='admin'){
+            if(!currentUser || currentUser.role!=='admin') { showToast('Access denied','error'); return; }
+            html = `<div class="admin-panel">
+                <h2>Admin Panel</h2>
+                <div class="profit-box"><div>Platform Profit (2.5%)</div><div class="amount" id="platformProfitDisplay">₦${platformProfit.toLocaleString()}</div></div>
+                <h3>Your Bank Details (for withdrawal)</h3>
+                <select id="adminBankName"><option>GTBank</option><option>UBA</option><option>Access</option></select>
+                <input type="text" id="adminAccountNumber" placeholder="Account number" value="${adminBank.accountNumber||''}">
+                <input type="text" id="adminAccountName" placeholder="Account name" value="${adminBank.accountName||''}">
+                <button class="btn btn-primary" onclick="saveAdminBank()">Save Bank Details</button>
+                <button class="btn btn-success" onclick="withdrawProfit()">Withdraw Profit</button>
+            </div>`;
+        }
+        document.getElementById('dashboardContent').innerHTML = html;
+    }
+    function processWithdrawal() {
+        let amt = parseFloat(document.getElementById('withdrawAmount').value);
+        if(amt> (currentUser.balance||0)) { showToast('Insufficient balance','error'); return; }
+        currentUser.balance = (currentUser.balance||0) - amt;
+        localStorage.setItem('currentUser', JSON.stringify(currentUser));
+        showToast(`Withdrawal of ₦${amt} initiated (simulated)`);
+        showDashboardTab('withdraw');
+    }
+    function saveAdminBank() {
+        adminBank = {
+            bankName: document.getElementById('adminBankName').value,
+            accountNumber: document.getElementById('adminAccountNumber').value,
+            accountName: document.getElementById('adminAccountName').value
+        };
+        localStorage.setItem('adminBank', JSON.stringify(adminBank));
+        showToast('Bank details saved');
+    }
+    function withdrawProfit() {
+        if(!adminBank.accountNumber) { showToast('Save bank details first','error'); return; }
+        let amt = platformProfit;
+        if(amt<=0) return;
+        // Simulate transfer
+        platformProfit = 0;
+        localStorage.setItem('platformProfit', JSON.stringify(platformProfit));
+        document.getElementById('platformProfitDisplay').innerText = '₦0';
+        showToast(`Withdrawal of ₦${amt} to ${adminBank.accountName} (simulated)`);
+    }
+
+    // ---------- PROFILE ----------
+    function viewPartnerProfile(partnerId) {
+        if(!partnerId) partnerId = currentProduct?.partnerId;
+        const partner = users.find(u=>u.id===partnerId);
+        if(!partner) return;
+        const partnerProds = products.filter(p=>p.partnerId===partnerId);
+        let html = `<h2>${partner.name}</h2><p>Email: ${partner.email}</p><h3>Products</h3>`;
+        html += partnerProds.map(p=>`<div>${p.name} - ₦${p.price}</div>`).join('');
+        document.getElementById('profileName').innerText = partner.name;
+        document.getElementById('profileEmail').innerText = partner.email;
+        document.getElementById('profileRole').innerText = partner.role;
+        document.getElementById('profileContent').innerHTML = html;
+        showPage('profile');
+    }
+    function loadProfile() {
+        if(!currentUser) return;
+        document.getElementById('profileName').innerText = currentUser.name;
+        document.getElementById('profileEmail').innerText = currentUser.email;
+        document.getElementById('profileRole').innerText = currentUser.role;
+        document.getElementById('profileContent').innerHTML = ''; // can add more
+    }
+
+    // ---------- SETTINGS ----------
+    function changePassword() {
+        let newPass = document.getElementById('newPassword').value;
+        if(newPass && currentUser) {
+            currentUser.password = newPass;
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            // update in users array
+            let idx = users.findIndex(u=>u.id===currentUser.id);
+            if(idx>=0) { users[idx].password = newPass; localStorage.setItem('users', JSON.stringify(users)); }
+            showToast('Password updated');
+        }
+    }
+    function updateBank() {
+        if(!currentUser || currentUser.role!=='partner') return;
+        currentUser.partnerInfo = currentUser.partnerInfo || {};
+        currentUser.partnerInfo.bank = {
+            bankName: document.getElementById('bankName').value,
+            accountNumber: document.getElementById('accountNumber').value,
+            accountName: document.getElementById('accountName').value
+        };
+        localStorage.setItem('currentUser', JSON.stringify(currentUser));
+        // update in users array
+        let idx = users.findIndex(u=>u.id===currentUser.id);
+        if(idx>=0) { users[idx].partnerInfo = currentUser.partnerInfo; localStorage.setItem('users', JSON.stringify(users)); }
+        showToast('Bank details saved');
+    }
+
+    // ---------- INIT ----------
+    document.addEventListener('DOMContentLoaded', ()=>{
+        updateUI();
+        renderProducts();
+        // Add settings page link to nav? maybe hidden. We'll include in dashboard.
+        // Add profile link? We'll add a link in nav.
+        let nav = document.querySelector('.nav-links');
+        let profileLink = document.createElement('a');
+        profileLink.href='#'; profileLink.onclick=()=>{ if(currentUser) showPage('profile'); else showToast('Login first'); };
+        profileLink.innerHTML = '<i class="fas fa-user"></i> Profile';
+        nav.insertBefore(profileLink, document.getElementById('userDisplay'));
+        let settingsLink = document.createElement('a');
+        settingsLink.href='#'; settingsLink.onclick=()=>{ if(currentUser) showPage('settings'); else showToast('Login first'); };
+        settingsLink.innerHTML = '<i class="fas fa-cog"></i> Settings';
+        nav.insertBefore(settingsLink, document.getElementById('userDisplay'));
+    });
+</script>
+</body>
+</html>
